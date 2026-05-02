@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Cost Comparator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #171a18;
+            --muted: #69716c;
+            --bg: #f6f4ef;
+            --surface: #fffefa;
+            --soft: #eeebe3;
+            --line: #dedbd2;
+            --accent: #242824;
+            --shadow: 0 16px 44px rgba(23, 26, 24, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 48px 0 64px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mark {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--ink);
+            color: var(--surface);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        h1,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(30px, 5vw, 62px);
+            letter-spacing: 0;
+            line-height: 0.95;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .home-link,
+        .ghost-button,
+        .primary-button,
+        .icon-button {
+            cursor: pointer;
+            transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+        }
+
+        .home-link {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 10px 14px;
+            white-space: nowrap;
+        }
+
+        .home-link:hover,
+        .ghost-button:hover,
+        .primary-button:hover,
+        .icon-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 0 2px 18px;
+            scrollbar-width: thin;
+        }
+
+        .tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px;
+            padding: 12px 14px;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            color: var(--surface);
+            background: var(--ink);
+            border-color: var(--ink);
+        }
+
+        .tab.active small {
+            color: rgba(255, 254, 250, 0.72);
+        }
+
+        .tab small {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .add-plan {
+            min-width: 112px;
+            background: var(--soft);
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel,
+        .summary-panel,
+        .chart-panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel {
+            padding: 18px;
+        }
+
+        .plan-head {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px 140px;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: grid;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            padding: 12px 13px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--ink);
+            box-shadow: 0 0 0 4px rgba(23, 26, 24, 0.08);
+        }
+
+        .plan-name {
+            font-size: 28px;
+            font-weight: 800;
+            padding: 10px 12px;
+        }
+
+        .sections {
+            display: grid;
+            gap: 14px;
+        }
+
+        .cost-section {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 13px 14px;
+            background: var(--soft);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 17px;
+            letter-spacing: 0;
+        }
+
+        .section-subtotal {
+            color: var(--muted);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .items {
+            display: grid;
+            gap: 10px;
+            padding: 12px;
+        }
+
+        .line-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 140px 42px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .price-input {
+            text-align: right;
+        }
+
+        .section-actions {
+            padding: 0 12px 12px;
+        }
+
+        .ghost-button,
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 11px 14px;
+            font-weight: 800;
+        }
+
+        .ghost-button {
+            background: var(--soft);
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+
+        .primary-button {
+            width: 100%;
+            background: var(--accent);
+            color: var(--surface);
+        }
+
+        .icon-button {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--soft);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .summary-panel {
+            position: sticky;
+            top: 18px;
+            padding: 16px;
+        }
+
+        .summary-title {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .total {
+            margin-top: 6px;
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .converted {
+            margin-top: 8px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .mini-list {
+            display: grid;
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .mini-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+        }
+
+        .mini-row span:last-child {
+            white-space: nowrap;
+        }
+
+        .chat-box {
+            display: none;
+            margin-top: 12px;
+        }
+
+        .chat-box.show {
+            display: block;
+        }
+
+        textarea {
+            height: 190px;
+            resize: vertical;
+            line-height: 1.45;
+        }
+
+        .hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .chart-panel {
+            margin-top: 18px;
+            padding: 18px;
+        }
+
+        .chart-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .chart-head h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .bars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: end;
+            min-height: 260px;
+        }
+
+        .bar-card {
+            display: grid;
+            align-content: end;
+            gap: 10px;
+            min-height: 230px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .bar-wrap {
+            display: flex;
+            align-items: end;
+            height: 142px;
+            background: var(--soft);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            width: 100%;
+            min-height: 8px;
+            border-radius: 10px 10px 0 0;
+            background: var(--accent);
+            border: 1px solid var(--ink);
+            border-bottom: 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            width: max-content;
+            align-items: center;
+            border-radius: 999px;
+            padding: 6px 9px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .bar-name {
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .bar-total {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            padding: 24px;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            color: var(--muted);
+            font-weight: 700;
+            background: #fff;
+        }
+
+        @media (max-width: 860px) {
+            .topbar,
+            .workspace,
+            .plan-head {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .workspace {
+                display: grid;
+            }
+
+            .summary-panel {
+                position: static;
+            }
+
+            .plan-head {
+                display: grid;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .shell {
+                width: min(100% - 20px, 1180px);
+                padding-top: 18px;
+            }
+
+            .brand {
+                align-items: flex-start;
+            }
+
+            .mark {
+                width: 48px;
+            }
+
+            .line-item {
+                grid-template-columns: minmax(0, 1fr) 104px 38px;
+                gap: 8px;
+            }
+
+            .plan-name {
+                font-size: 23px;
+            }
+
+            .total {
+                font-size: 31px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="mark">TC</div>
+                <div>
+                    <h1>Travel Cost Comparator</h1>
+                    <p class="subtitle">Compare trips by cost, currency, and trade-offs.</p>
+                </div>
+            </div>
+            <a class="home-link" href="/">Journal</a>
+        </header>
+
+        <nav class="tabs" id="tabs" aria-label="Travel plans"></nav>
+
+        <section class="workspace">
+            <div class="panel">
+                <div class="plan-head">
+                    <label>
+                        Plan name
+                        <input class="plan-name" id="planName" type="text" aria-label="Plan name">
+                    </label>
+                    <label>
+                        Plan type
+                        <select id="planType" aria-label="Plan type">
+                            <option value="flight">Flight trip</option>
+                            <option value="hotel">Hotel stay</option>
+                            <option value="custom">Custom plan</option>
+                        </select>
+                    </label>
+                    <label>
+                        Currency
+                        <select id="currency" aria-label="Currency"></select>
+                    </label>
+                </div>
+
+                <div class="sections" id="sections"></div>
+            </div>
+
+            <aside class="summary-panel">
+                <div class="summary-title">Current total</div>
+                <div class="total" id="total">0</div>
+                <div class="converted" id="convertedTotal">All plans unified automatically</div>
+                <div class="mini-list" id="summaryList"></div>
+                <button class="primary-button" id="askAI" type="button">Ask AI to compare</button>
+                <div class="chat-box" id="chatBox">
+                    <label>
+                        Chat prompt
+                        <textarea id="chatPrompt" readonly></textarea>
+                    </label>
+                    <p class="hint" id="copyHint">Your comparison prompt will appear here and copy to your clipboard when possible.</p>
+                </div>
+            </aside>
+        </section>
+
+        <section class="chart-panel" id="chartPanel">
+            <div class="chart-head">
+                <h2>Side-by-side comparison</h2>
+                <p class="hint" id="chartHint">Plans are converted into one shared currency automatically.</p>
+            </div>
+            <div id="chart"></div>
+        </section>
+    </main>
+
+    <script>
+        const currencies = {
+            USD: { symbol: "$", rateToUsd: 1 },
+            JPY: { symbol: "¥", rateToUsd: 0.0067 },
+            EUR: { symbol: "€", rateToUsd: 1.08 },
+            GBP: { symbol: "£", rateToUsd: 1.27 },
+            CNY: { symbol: "¥", rateToUsd: 0.14 },
+            KRW: { symbol: "₩", rateToUsd: 0.00072 },
+            SGD: { symbol: "S$", rateToUsd: 0.74 },
+            AUD: { symbol: "A$", rateToUsd: 0.66 },
+            CAD: { symbol: "C$", rateToUsd: 0.73 },
+            THB: { symbol: "฿", rateToUsd: 0.028 }
+        };
+
+        const templates = {
+            flight: ["Flights", "Accommodation", "Local transport", "Food", "Activities", "Buffer"],
+            hotel: ["Room rate", "Resort fees", "Transport", "Food", "Activities", "Extras"],
+            custom: ["Core costs", "Transport", "Food", "Activities", "Extras"]
+        };
+
+        const stateKey = "travel-cost-comparator-v1";
+        let plans = loadPlans();
+        let activePlanId = plans[0].id;
+
+        const tabsEl = document.getElementById("tabs");
+        const sectionsEl = document.getElementById("sections");
+        const planNameEl = document.getElementById("planName");
+        const planTypeEl = document.getElementById("planType");
+        const currencyEl = document.getElementById("currency");
+        const totalEl = document.getElementById("total");
+        const convertedTotalEl = document.getElementById("convertedTotal");
+        const summaryListEl = document.getElementById("summaryList");
+        const chartEl = document.getElementById("chart");
+        const chartHintEl = document.getElementById("chartHint");
+        const askAIEl = document.getElementById("askAI");
+        const chatBoxEl = document.getElementById("chatBox");
+        const chatPromptEl = document.getElementById("chatPrompt");
+        const copyHintEl = document.getElementById("copyHint");
+
+        function createId(prefix) {
+            return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        }
+
+        function makeSections(type) {
+            return templates[type].map((name) => ({
+                id: createId("section"),
+                name,
+                items: [{ id: createId("item"), description: "", price: "" }]
+            }));
+        }
+
+        function makePlan(index, type = "flight") {
+            return {
+                id: createId("plan"),
+                name: `Plan ${String.fromCharCode(65 + index)}`,
+                type,
+                currency: index === 0 ? "JPY" : "USD",
+                sections: makeSections(type)
+            };
+        }
+
+        function loadPlans() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(stateKey) || "[]");
+                if (Array.isArray(saved) && saved.length) {
+                    return saved;
+                }
+            } catch (error) {
+                localStorage.removeItem(stateKey);
+            }
+            return [makePlan(0, "flight"), makePlan(1, "hotel")];
+        }
+
+        function savePlans() {
+            localStorage.setItem(stateKey, JSON.stringify(plans));
+        }
+
+        function currentPlan() {
+            return plans.find((plan) => plan.id === activePlanId) || plans[0];
+        }
+
+        function formatMoney(amount, currency) {
+            const meta = currencies[currency] || currencies.USD;
+            const digits = ["JPY", "KRW"].includes(currency) ? 0 : 2;
+            return `${meta.symbol}${Number(amount || 0).toLocaleString(undefined, {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            })}`;
+        }
+
+        function planTotal(plan) {
+            return plan.sections.reduce((sum, section) => {
+                return sum + section.items.reduce((itemSum, item) => {
+                    return itemSum + Number(item.price || 0);
+                }, 0);
+            }, 0);
+        }
+
+        function sectionTotal(section) {
+            return section.items.reduce((sum, item) => sum + Number(item.price || 0), 0);
+        }
+
+        function usdTotal(plan) {
+            return planTotal(plan) * (currencies[plan.currency]?.rateToUsd || 1);
+        }
+
+        function comparisonCurrency() {
+            return currentPlan().currency || "USD";
+        }
+
+        function convertFromUsd(amount, currency) {
+            return amount / (currencies[currency]?.rateToUsd || 1);
+        }
+
+        function convertedPlanTotal(plan, currency) {
+            return convertFromUsd(usdTotal(plan), currency);
+        }
+
+        function renderCurrencyOptions() {
+            currencyEl.innerHTML = Object.keys(currencies).map((code) => {
+                return `<option value="${code}">${code}</option>`;
+            }).join("");
+        }
+
+        function renderTabs() {
+            tabsEl.innerHTML = plans.map((plan) => {
+                const active = plan.id === activePlanId ? " active" : "";
+                const total = formatMoney(convertedPlanTotal(plan, comparisonCurrency()), comparisonCurrency());
+                return `<button class="tab${active}" type="button" data-plan-id="${plan.id}">
+                    <span>${escapeHtml(plan.name)}</span>
+                    <small>${total}</small>
+                </button>`;
+            }).join("") + `<button class="tab add-plan" id="addPlan" type="button">+ Plan</button>`;
+        }
+
+        function renderEditor() {
+            const plan = currentPlan();
+            planNameEl.value = plan.name;
+            planTypeEl.value = plan.type;
+            currencyEl.value = plan.currency;
+            sectionsEl.innerHTML = plan.sections.map((section) => {
+                return `<article class="cost-section" data-section-id="${section.id}">
+                    <div class="section-head">
+                        <h2>${escapeHtml(section.name)}</h2>
+                        <div class="section-subtotal">${formatMoney(sectionTotal(section), plan.currency)}</div>
+                    </div>
+                    <div class="items">
+                        ${section.items.map((item) => `
+                            <div class="line-item" data-item-id="${item.id}">
+                                <input class="description-input" type="text" value="${escapeAttr(item.description)}" placeholder="Description">
+                                <input class="price-input" type="number" min="0" step="0.01" value="${escapeAttr(item.price)}" placeholder="0">
+                                <button class="icon-button remove-item" type="button" title="Remove line item" aria-label="Remove line item">×</button>
+                            </div>
+                        `).join("")}
+                    </div>
+                    <div class="section-actions">
+                        <button class="ghost-button add-item" type="button">+ Add</button>
+                    </div>
+                </article>`;
+            }).join("");
+        }
+
+        function renderSummary() {
+            const plan = currentPlan();
+            const total = planTotal(plan);
+            const targetCurrency = comparisonCurrency();
+            totalEl.textContent = formatMoney(total, plan.currency);
+            convertedTotalEl.textContent = `All plans unified in ${targetCurrency}`;
+            summaryListEl.innerHTML = plan.sections.map((section) => {
+                return `<div class="mini-row">
+                    <span>${escapeHtml(section.name)}</span>
+                    <span>${formatMoney(sectionTotal(section), plan.currency)}</span>
+                </div>`;
+            }).join("");
+        }
+
+        function renderChart() {
+            const targetCurrency = comparisonCurrency();
+            chartHintEl.textContent = `All plan totals are converted to ${targetCurrency} for comparison.`;
+            const nonZeroPlans = plans.filter((plan) => convertedPlanTotal(plan, targetCurrency) > 0);
+            if (!nonZeroPlans.length) {
+                chartEl.innerHTML = `<div class="empty-state">Add prices to your plans and the comparison chart will appear here.</div>`;
+                return;
+            }
+
+            const max = Math.max(...nonZeroPlans.map((plan) => convertedPlanTotal(plan, targetCurrency)));
+            const min = Math.min(...nonZeroPlans.map((plan) => convertedPlanTotal(plan, targetCurrency)));
+            chartEl.innerHTML = `<div class="bars">${plans.map((plan, index) => {
+                const total = planTotal(plan);
+                const converted = convertedPlanTotal(plan, targetCurrency);
+                const height = converted ? Math.max((converted / max) * 100, 6) : 0;
+                const best = converted > 0 && converted === min;
+                const originalTotal = plan.currency === targetCurrency ? "" : `<div class="bar-total">${formatMoney(total, plan.currency)} original</div>`;
+                return `<div class="bar-card">
+                    ${best ? `<span class="badge">Best value</span>` : `<span></span>`}
+                    <div class="bar-wrap">
+                        <div class="bar" style="height:${height}%;"></div>
+                    </div>
+                    <div class="bar-name">${escapeHtml(plan.name)}</div>
+                    <div class="bar-total">${formatMoney(converted, targetCurrency)} unified</div>
+                    ${originalTotal}
+                </div>`;
+            }).join("")}</div>`;
+        }
+
+        function renderAll() {
+            renderTabs();
+            renderEditor();
+            renderSummary();
+            renderChart();
+            savePlans();
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value ?? "");
+        }
+
+        function buildPrompt() {
+            const targetCurrency = comparisonCurrency();
+            const planLines = plans.map((plan) => {
+                const sectionLines = plan.sections.map((section) => {
+                    const itemLines = section.items
+                        .filter((item) => item.description || Number(item.price || 0) > 0)
+                        .map((item) => `      - ${item.description || "Untitled"}: ${formatMoney(item.price, plan.currency)}`)
+                        .join("\n");
+                    return `   ${section.name}: ${formatMoney(sectionTotal(section), plan.currency)}${itemLines ? `\n${itemLines}` : ""}`;
+                }).join("\n");
+                return `${plan.name} (${plan.type}, ${plan.currency})
+   Original total: ${formatMoney(planTotal(plan), plan.currency)}
+   Unified total: ${formatMoney(convertedPlanTotal(plan, targetCurrency), targetCurrency)}
+${sectionLines}`;
+            }).join("\n\n");
+
+            return `Compare these travel options for value, trade-offs, and experience, not just lowest price. All plans have been converted to ${targetCurrency} for comparison. Recommend the best choice and explain what would change your mind.\n\n${planLines}`;
+        }
+
+        tabsEl.addEventListener("click", (event) => {
+            const tab = event.target.closest("[data-plan-id]");
+            if (tab) {
+                activePlanId = tab.dataset.planId;
+                renderAll();
+                return;
+            }
+
+            if (event.target.closest("#addPlan")) {
+                const next = makePlan(plans.length, "flight");
+                plans.push(next);
+                activePlanId = next.id;
+                renderAll();
+            }
+        });
+
+        planNameEl.addEventListener("input", () => {
+            currentPlan().name = planNameEl.value || "Untitled plan";
+            renderTabs();
+            renderChart();
+            savePlans();
+        });
+
+        planTypeEl.addEventListener("change", () => {
+            const plan = currentPlan();
+            const hasEnteredCosts = plan.sections.some((section) => {
+                return section.items.some((item) => item.description || Number(item.price || 0) > 0);
+            });
+            if (hasEnteredCosts && !confirm("Switching plan type will reset this plan's cost sections. Continue?")) {
+                planTypeEl.value = plan.type;
+                return;
+            }
+            plan.type = planTypeEl.value;
+            plan.sections = makeSections(plan.type);
+            renderAll();
+        });
+
+        currencyEl.addEventListener("change", () => {
+            currentPlan().currency = currencyEl.value;
+            renderAll();
+        });
+
+        sectionsEl.addEventListener("input", (event) => {
+            const itemEl = event.target.closest(".line-item");
+            if (!itemEl) {
+                return;
+            }
+
+            const sectionEl = event.target.closest(".cost-section");
+            const section = currentPlan().sections.find((entry) => entry.id === sectionEl.dataset.sectionId);
+            const item = section.items.find((entry) => entry.id === itemEl.dataset.itemId);
+
+            if (event.target.classList.contains("description-input")) {
+                item.description = event.target.value;
+            }
+
+            if (event.target.classList.contains("price-input")) {
+                item.price = event.target.value;
+            }
+
+            renderTabs();
+            renderSummary();
+            renderChart();
+            savePlans();
+        });
+
+        sectionsEl.addEventListener("click", (event) => {
+            const sectionEl = event.target.closest(".cost-section");
+            if (!sectionEl) {
+                return;
+            }
+
+            const plan = currentPlan();
+            const section = plan.sections.find((entry) => entry.id === sectionEl.dataset.sectionId);
+
+            if (event.target.closest(".add-item")) {
+                section.items.push({ id: createId("item"), description: "", price: "" });
+                renderAll();
+            }
+
+            if (event.target.closest(".remove-item")) {
+                const itemEl = event.target.closest(".line-item");
+                section.items = section.items.filter((item) => item.id !== itemEl.dataset.itemId);
+                if (!section.items.length) {
+                    section.items.push({ id: createId("item"), description: "", price: "" });
+                }
+                renderAll();
+            }
+        });
+
+        askAIEl.addEventListener("click", async () => {
+            const prompt = buildPrompt();
+            chatPromptEl.value = prompt;
+            chatBoxEl.classList.add("show");
+            chatPromptEl.focus();
+            chatPromptEl.select();
+
+            try {
+                await navigator.clipboard.writeText(prompt);
+                copyHintEl.textContent = "Copied. Paste it into your AI chat window for a deeper recommendation.";
+            } catch (error) {
+                copyHintEl.textContent = "Prompt is ready. Select and paste it into your AI chat window.";
+            }
+        });
+
+        renderCurrencyOptions();
+        renderAll();
+    </script>
+</body>
+</html>

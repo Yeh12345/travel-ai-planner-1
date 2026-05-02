@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #171a18;
+            --muted: #69716c;
+            --bg: #f6f4ef;
+            --surface: #fffefa;
+            --soft: #eeebe3;
+            --line: #dedbd2;
+            --accent: #242824;
+            --shadow: 0 16px 44px rgba(23, 26, 24, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .shell {
+            width: min(760px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 48px 0 64px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mark {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--ink);
+            color: var(--surface);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        h1,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(34px, 7vw, 68px);
+            line-height: 0.95;
+            letter-spacing: 0;
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .nav-link,
+        button,
+        .compare-link {
+            cursor: pointer;
+            transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+        }
+
+        .nav-link {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: var(--surface);
+            white-space: nowrap;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            padding: 13px 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--ink);
+            box-shadow: 0 0 0 4px rgba(23, 26, 24, 0.08);
+        }
+
+        button,
+        .compare-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 46px;
+            border-radius: 999px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        button {
+            margin-top: 4px;
+            color: var(--surface);
+            background: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .compare-link {
+            margin-top: 12px;
+            color: var(--ink);
+            background: var(--soft);
+            border: 1px solid var(--line);
+        }
+
+        button:hover,
+        .compare-link:hover,
+        .nav-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .result {
+            margin-top: 18px;
+            text-align: left;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+            line-height: 1.75;
+            white-space: pre-line;
+            min-height: 112px;
+            color: #2a2f2b;
+        }
+
+        #cursor {
+            display: inline-block;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0; }
+        }
+
+        @media (max-width: 560px) {
+            .shell {
+                width: min(100% - 22px, 760px);
+                padding-top: 28px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .brand {
+                align-items: flex-start;
+            }
+
+            .mark {
+                width: 42px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="mark">TJ</div>
+                <div>
+                    <h1>Travel Journal</h1>
+                    <p class="subtitle">Create a quick itinerary, then compare the cost.</p>
+                </div>
+            </div>
+            <a class="nav-link" href="/compare">Costs</a>
+        </header>
+
+        <section class="card">
+            <form method="POST">
+                <label>
+                    Where to?
+                    <input type="text" name="city" placeholder="Tokyo" required>
+                </label>
+
+                <label>
+                    How many days?
+                    <input type="number" name="days" placeholder="3" required>
+                </label>
+
+                <button type="submit">Create My Plan</button>
+            </form>
+
+            <a class="compare-link" href="/compare">Compare Travel Costs</a>
+        </section>
+
+        {% if result %}
+        <section class="result">
+            <span id="typed-text"></span><span id="cursor">|</span>
+        </section>
+
+        <div id="raw-text" style="display:none;">
+            {{ result }}
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        const raw = document.getElementById("raw-text");
+        if (raw) {
+            const text = raw.innerText;
+            const target = document.getElementById("typed-text");
+            let index = 0;
+
+            function typeWriter() {
+                if (index < text.length) {
+                    target.innerHTML += text.charAt(index);
+                    index++;
+                    setTimeout(typeWriter, 20);
+                }
+            }
+
+            typeWriter();
+        }
+    </script>
+</body>
+</html>
